@@ -4,6 +4,7 @@ import { Suspense, useEffect, useMemo, useRef } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import ErrorLayout from '@/components/ErrorLayout'
 import ErrorButton from '@/components/ErrorButton'
+import { buildExplorerUrl } from '@/utils/explorer'
 import styles from './page.module.css'
 
 type TransactionErrorCategory = 'rejected' | 'timed-out' | 'failed'
@@ -112,6 +113,7 @@ function TransactionErrorContent() {
   const content = RECOVERY_CONTENT[category]
   const errorMessage = searchParams.get('message') || content.description
   const txHash = searchParams.get('hash')
+  const explorerUrl = txHash ? buildExplorerUrl('transaction', txHash) : null
   const errorCode = searchParams.get('code')
 
   useEffect(() => {
@@ -212,9 +214,9 @@ function TransactionErrorContent() {
         <ErrorButton href="/commitments/overview" variant="secondary">
           Go to Dashboard
         </ErrorButton>
-        {txHash && (
+        {explorerUrl && (
           <ErrorButton
-            href={`https://stellar.expert/explorer/public/tx/${encodeURIComponent(txHash)}`}
+            href={explorerUrl}
             variant="secondary"
             isExternal
           >

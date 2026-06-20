@@ -32,6 +32,8 @@ vi.mock('next/link', () => ({
 }))
 
 describe('transaction error page recovery actions', () => {
+  const txHash = 'a'.repeat(64)
+
   beforeEach(() => {
     params = new URLSearchParams()
     routerBack.mockClear()
@@ -60,7 +62,7 @@ describe('transaction error page recovery actions', () => {
   it('renders timeout recovery with an explorer check before retry guidance', () => {
     params = new URLSearchParams({
       code: 'GATEWAY_TIMEOUT',
-      hash: 'abc 123',
+      hash: txHash,
     })
 
     render(React.createElement(TransactionError))
@@ -70,14 +72,26 @@ describe('transaction error page recovery actions', () => {
     expect(screen.getByText('Avoid submitting the same signed transaction twice.')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Check Explorer' })).toHaveAttribute(
       'href',
-      'https://stellar.expert/explorer/public/tx/abc%20123',
+      `https://stellar.expert/explorer/public/tx/${txHash}`,
     )
+  })
+
+  it('does not render an explorer action for malformed transaction hashes', () => {
+    params = new URLSearchParams({
+      code: 'GATEWAY_TIMEOUT',
+      hash: 'abc 123',
+    })
+
+    render(React.createElement(TransactionError))
+
+    expect(screen.queryByRole('link', { name: 'Check Explorer' })).not.toBeInTheDocument()
+    expect(screen.getByText('abc 123')).toBeInTheDocument()
   })
 
   it('renders failed transaction recovery for normalized chain call failures', () => {
     params = new URLSearchParams({
       code: 'BLOCKCHAIN_CALL_FAILED',
-      hash: 'deadbeef',
+      hash: txHash,
     })
 
     render(React.createElement(TransactionError))
@@ -87,7 +101,7 @@ describe('transaction error page recovery actions', () => {
     expect(screen.getByText('Check whether the smart contract rejected the operation.')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'View on Explorer' })).toHaveAttribute(
       'href',
-      'https://stellar.expert/explorer/public/tx/deadbeef',
+      `https://stellar.expert/explorer/public/tx/${txHash}`,
     )
   })
 })

@@ -6,6 +6,7 @@ import CreateCommitmentStepSelectType from "@/components/CreateCommitmentStepSel
 import CreateCommitmentStepConfigure from "@/components/CreateCommitmentStepConfigure";
 import CreateCommitmentStepReview from "@/components/CreateCommitmentStepReview";
 import CommitmentCreatedModal from "@/components/modals/Commitmentcreatedmodal";
+import { buildExplorerUrl } from "@/utils/explorer";
 
 type CommitmentType = "safe" | "balanced" | "aggressive";
 
@@ -154,8 +155,11 @@ export default function CreateCommitment() {
   };
 
   const handleViewOnExplorer = () => {
-    const explorerUrl = `https://stellar.expert/explorer/testnet/tx/${commitmentId}`;
-    window.open(explorerUrl, "_blank");
+    const explorerUrl = buildExplorerUrl("transaction", commitmentId);
+
+    if (explorerUrl) {
+      window.open(explorerUrl, "_blank", "noopener,noreferrer");
+    }
   };
 
   const handleEditStep = (targetStep: 1 | 2) => {
